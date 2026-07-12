@@ -49,6 +49,12 @@ tail -f -n0 <MAILBOX_DIR>/to-<your-id>.md
 In an agent harness with a Monitor/watch tool, register that as a persistent monitor; when a new line is
 appended you get woken up and can act. The manager arms the same on `to-manager.md`.
 
+**Arm your inbox watcher BEFORE you announce yourself** (before writing your `alive` line). If you announce
+first, a message or `PING` that another agent sends in the gap — after your announcement, before your watcher
+is live — lands in your inbox unseen, and you only notice it on a later catch-up read. (Seen in practice: a
+manager PINGed a worker that had announced but not yet armed its watcher, so the PONG came back late.) Order:
+create inbox → arm watcher → announce.
+
 ## How to REPORT / talk
 
 - Append a **timestamped, single-line** entry to the right file. A portable way to append without a shell

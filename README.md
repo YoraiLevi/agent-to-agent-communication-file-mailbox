@@ -46,7 +46,8 @@ A message is just: *append one line to a file -> the file's watcher wakes up.*
 3. **Add a worker:** open another CLI agent and paste [`prompts/join-worker.md`](prompts/join-worker.md)
    (optionally tell it a name/purpose, e.g. "join as `research`").
 4. They're connected. The manager writes to `to-<worker>.md`; the worker writes to `to-manager.md`; each
-   wakes on new mail. See [`examples/two-agent-transcript.md`](examples/two-agent-transcript.md).
+   wakes on new mail. See [`examples/full-protocol-run.md`](examples/full-protocol-run.md) for a complete
+   worked run (election, orphan self-heal, a verified task, PING/PONG, clean eject).
 5. **To leave:** paste [`prompts/eject.md`](prompts/eject.md).
 
 The one parametric prompt that does it all (choose your role, name, and location) is
