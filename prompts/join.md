@@ -19,12 +19,16 @@ and an ejected manager may leave it behind). Always judge by the announcement, n
 STEP A — ASK ME (do NOT assume; use your question UI if you have one, else ask in chat, then WAIT for my
 answer). Present these as options with their defaults visible — the default is a choice I can pick, not
 something you take silently:
-  1) Which mailbox folder?   (default: ~/.agent-mail/)
+  1) Which mailbox folder?   options: ~/.agent-mail/ (GLOBAL, shared machine-wide — default)
+                                     · <current-working-directory>/.agent-mail/ (LOCAL to this cwd)
+                                     · a custom path
   2) Your identity / role?   options: AUTO (default) · a name/purpose (e.g. "research") · "manager" · "worker"
 
 STEP B — RESOLVE MAILBOX + ROLE (after I answer):
-  - Mailbox folder = <MAILBOX_DIR> from my answer (default ~/.agent-mail/). Create it if missing. STATE the
-    exact path. Ensure PROTOCOL.md is in it (fetch from this repo if absent) and read it.
+  - Mailbox folder = <MAILBOX_DIR> from my answer (default ~/.agent-mail/). If I chose the working-directory
+    option, resolve <MAILBOX_DIR> = <the current working directory>/.agent-mail/ (cwd is the parent). Create
+    it if missing. STATE the exact ABSOLUTE path. Ensure PROTOCOL.md is in it (fetch from this repo if absent)
+    and read it.
   - Role:
       * If I said "manager" or "worker", or gave a name (→ a worker with that name): honor it.
       * Otherwise AUTO: apply the KEYSTONE RULE to <MAILBOX_DIR>/to-manager.md —

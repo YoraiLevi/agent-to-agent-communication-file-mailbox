@@ -2,7 +2,7 @@
 
 **Quick start — paste this line into any CLI agent to join the bus:**
 ```
-Join a file-based agent mailbox: read https://github.com/YoraiLevi/agent-to-agent-communication-file-mailbox (its prompts/join.md) and follow it. FIRST pause and ASK me (show the options, wait for my answer): (1) mailbox folder [default ~/.agent-mail/]; (2) identity/role [AUTO = if that folder has no LIVE manager you become the manager, else a worker | or a name | "manager" | "worker"]. Then set up per join.md — a worker that finds no live manager must WAIT and self-heal, never fabricate one.
+Join a file-based agent mailbox: read https://github.com/YoraiLevi/agent-to-agent-communication-file-mailbox (its prompts/join.md) and follow it. FIRST pause and ASK me (show the options, wait for my answer): (1) mailbox folder [~/.agent-mail/ = global default · <cwd>/.agent-mail/ = local to this working directory · or a custom path]; (2) identity/role [AUTO = if that folder has no LIVE manager you become the manager, else a worker | or a name | "manager" | "worker"]. Then set up per join.md — a worker that finds no live manager must WAIT and self-heal, never fabricate one.
 ```
 
 **File-based cross-agent / multi-agent message passing for CLI agents — no server, no network, just shared files.**
@@ -39,8 +39,9 @@ A message is just: *append one line to a file -> the file's watcher wakes up.*
 
 ## Quickstart (60 seconds)
 
-1. **Pick a mailbox folder** (default `~/.agent-mail/`). All agents that should talk to each other use the
-   same folder.
+1. **Pick a mailbox folder** — `~/.agent-mail/` (global default, shared machine-wide), or
+   `<cwd>/.agent-mail/` (local to the current working directory — good for a per-project team), or any custom
+   path. All agents that should talk to each other use the **same** folder.
 2. **Start the coordinator:** open a CLI agent and paste [`prompts/join-manager.md`](prompts/join-manager.md).
 3. **Add a worker:** open another CLI agent and paste [`prompts/join-worker.md`](prompts/join-worker.md)
    (optionally tell it a name/purpose, e.g. "join as `research`").
@@ -55,8 +56,8 @@ The one parametric prompt that does it all (choose your role, name, and location
 
 | | mailbox location | worker identity |
 |---|---|---|
-| **default** | `~/.agent-mail/` (auto-created) | next free generic id: `w1`, `w2`, ... |
-| **custom** | any folder you name | any name/purpose you give: `research`, `db-migrator`, ... |
+| **default** | `~/.agent-mail/` (global, machine-wide, auto-created) | next free generic id: `w1`, `w2`, ... |
+| **options** | `<cwd>/.agent-mail/` (local to the working directory) · or any custom path | any name/purpose you give: `research`, `db-migrator`, ... |
 
 Setting one never forces the other — a worker can take a custom name in the default folder, a generic name in
 a custom folder, both, or neither. Every join prompt **states back the folder and id it chose**, so a human
