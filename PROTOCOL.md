@@ -1,7 +1,8 @@
 # PROTOCOL — the rules of the file mailbox
 
 A small, durable, file-based mailbox for one **manager** and any number of **worker** CLI agents to
-coordinate. It lives in a shared folder (`<MAILBOX_DIR>`, default `~/.agent-mail/`) so it is portable and
+coordinate. It lives in a shared folder (`<MAILBOX_DIR>` — `~/.agent-mail/` global by default, or
+`<cwd>/.agent-mail/` local to a working directory, or any custom path) so it is portable and
 always reachable, independent of any project. Read this once when you join.
 
 ## The files (all plain markdown, append-only, newest at the bottom)

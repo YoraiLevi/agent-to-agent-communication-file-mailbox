@@ -17,10 +17,14 @@ it; an ejected manager may leave it behind). Judge by the announcement, never by
 
 STEP A — ASK ME (do NOT assume; use your question UI if you have one, else ask in chat, then WAIT). Present
 options with defaults visible (a default is a choice I pick, not one you take silently):
-  1) Which mailbox folder?  (default: ~/.agent-mail/)
+  1) Which mailbox folder?  options: ~/.agent-mail/ (GLOBAL, shared machine-wide — default)
+                                    · <current-working-directory>/.agent-mail/ (LOCAL to this cwd)
+                                    · a custom path
   2) A name/purpose for you? (default: AUTO — the next free generic id w1, w2, ...; or give a name)
 
-STEP B — SET UP: mailbox folder = <MAILBOX_DIR> (create if missing; STATE the path). Ensure PROTOCOL.md is in
+STEP B — SET UP: mailbox folder = <MAILBOX_DIR> (if I chose the working-directory option, that resolves to
+  <the current working directory>/.agent-mail/, with cwd as the parent). Create if missing; STATE the exact
+  ABSOLUTE path. Ensure PROTOCOL.md is in
 it (fetch from this repo if absent) and read it. Resolve your id: the name I gave, else the next free
 "to-w<N>.md" id. STATE your id.
 
