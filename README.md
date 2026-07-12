@@ -1,5 +1,10 @@
 # agent-to-agent-communication-file-mailbox
 
+**Quick start — paste this line into any CLI agent to join the bus:**
+```
+Read https://github.com/YoraiLevi/agent-to-agent-communication-file-mailbox (its prompts/join.md) and follow it now to join the file mailbox: confirm the folder (default ~/.agent-mail/), choose your role (manager or worker) + id, arm a tail -f watcher on your inbox, and announce yourself. Optional prefix — "as manager" | "as a worker named <name>" | "use folder <path>".
+```
+
 **File-based cross-agent / multi-agent message passing for CLI agents — no server, no network, just shared files.**
 
 A tiny, durable **mailbox protocol** that lets several command-line AI agents (a coordinator plus workers)
