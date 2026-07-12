@@ -60,6 +60,32 @@ appended you get woken up and can act. The manager arms the same on `to-manager.
 - Going quiet for a while? Drop a `alive — <what you're on>` so the manager knows you didn't die. Hit a
   wall? `blocked — <exact thing you need>` and stop; don't spin.
 
+## Roles & manager election — the KEYSTONE RULE
+
+There is exactly one `manager` (the hub) and any number of workers (spokes). Role is **derived from the
+mailbox's live state**, not from a flag someone has to remember:
+
+> **A manager is "alive" only if `to-manager.md` contains a `(manager) ... alive` line that is NOT cancelled
+> by a later `(manager) ... stopping/ejected`.** The mere *existence* of the `to-manager.md` file proves
+> nothing — a worker's own announcement creates that file, and an ejected manager may leave it behind. Judge
+> a manager's presence by the **announcement**, never by the file.
+
+Election, on join (unless the human explicitly assigns a role):
+
+- **No live manager present → you become the MANAGER** (the first/only agent self-elects). Create/claim
+  `to-manager.md`, announce `(manager) alive`, own routing.
+  - **Tie-break** (two agents starting at once): after announcing, re-read `to-manager.md`; if another
+    `(manager) alive` has an *earlier* timestamp, demote yourself to a worker. Earliest manager wins.
+- **A live manager present → you become a WORKER.**
+
+**Orphaned worker (no live manager, e.g. the manager left):** a worker must **not** fabricate a manager by
+announcing into `to-manager.md`. Instead it reports an initialization failure to its human, **watches** the
+mailbox for a `(manager) alive` to appear, and **self-heals** — announcing itself as a worker the moment a
+real manager shows up, then stopping the watch.
+
+**On eject, clean up your files** (delete your `to-<id>.md`) so nothing goes stale — but because liveness is
+judged by announcements, a leftover file never causes a false signal (defense in depth).
+
 ## Liveness
 
 - The manager may probe with `PING <nonce>` in your inbox; reply `PONG <nonce>` in `to-manager.md`.

@@ -2,7 +2,7 @@
 
 **Quick start — paste this line into any CLI agent to join the bus:**
 ```
-Read https://github.com/YoraiLevi/agent-to-agent-communication-file-mailbox (its prompts/join.md) and follow it now to join the file mailbox: confirm the folder (default ~/.agent-mail/), choose your role (manager or worker) + id, arm a tail -f watcher on your inbox, and announce yourself. Optional prefix — "as manager" | "as a worker named <name>" | "use folder <path>".
+Join a file-based agent mailbox: read https://github.com/YoraiLevi/agent-to-agent-communication-file-mailbox (its prompts/join.md) and follow it. FIRST pause and ASK me (show the options, wait for my answer): (1) mailbox folder [default ~/.agent-mail/]; (2) identity/role [AUTO = if that folder has no LIVE manager you become the manager, else a worker | or a name | "manager" | "worker"]. Then set up per join.md — a worker that finds no live manager must WAIT and self-heal, never fabricate one.
 ```
 
 **File-based cross-agent / multi-agent message passing for CLI agents — no server, no network, just shared files.**
@@ -61,6 +61,20 @@ The one parametric prompt that does it all (choose your role, name, and location
 Setting one never forces the other — a worker can take a custom name in the default folder, a generic name in
 a custom folder, both, or neither. Every join prompt **states back the folder and id it chose**, so a human
 can see and correct where their agents are talking.
+
+## Roles & liveness (how the manager is chosen)
+
+You don't assign the manager by hand — it's **derived from the mailbox's live state**:
+
+- The **first agent** to join a folder with **no live manager becomes the manager**; everyone after becomes a
+  worker. (Override anytime by telling an agent to be `manager` / `worker` / a named worker.)
+- **The keystone rule:** "a manager is alive" means there's a `(manager) … alive` announcement in
+  `to-manager.md` **not** cancelled by a later `stopping`/`ejected` — *never* just that the file exists. This
+  is what stops a worker's own announcement, or a stale leftover file, from posing as a phantom manager.
+- A worker that finds **no live manager** (e.g. the manager left) does **not** fake one — it flags the problem
+  to its human, **waits**, and **self-heals** the instant a real manager appears.
+- On **eject**, agents delete their own inbox file so nothing goes stale (and thanks to the keystone rule, a
+  missed cleanup is harmless). Full rules in [`PROTOCOL.md`](PROTOCOL.md).
 
 ## When to graduate to something bigger
 
