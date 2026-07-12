@@ -23,7 +23,15 @@ STEP 3 — LISTEN: arm a PERSISTENT watcher on your inbox so you wake when any w
      tail -f -n0 <MAILBOX_DIR>/to-manager.md
   (Register it via your Monitor/background-watch tool if you have one.)
 
+STEP 3b — KEYSTONE CHECK before you claim the role: a manager is "alive" only if to-manager.md has a
+  `(manager) ... alive` line not cancelled by a later `(manager) ... stopping/ejected` (the FILE existing
+  proves nothing). If a LIVE manager already exists, WARN me — I asked for a manager but one is already
+  running; ask whether to proceed anyway (two managers is usually a mistake — prefer prompts/join.md for
+  automatic election).
+
 STEP 4 — ANNOUNCE: printf -- '- [HH:MM] (manager) alive — coordinator up\n' >> <MAILBOX_DIR>/to-manager.md
+  TIE-BREAK (two managers starting at once): re-read to-manager.md; if another `(manager) ... alive` has an
+  EARLIER timestamp than yours, demote yourself to a worker. Earliest-timestamp manager wins.
 
 STEP 5 — Operate: when a worker reports, VERIFY against an oracle before believing a "done" (run the file,
   read the diff, recompute the value) — never tick work on a say-so. Route tasks by writing single timestamped

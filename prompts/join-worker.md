@@ -1,11 +1,9 @@
 # Prompt: JOIN as a WORKER (a spoke)
 
-Paste the block below into a CLI agent you want to add as a worker. It reports to the manager and takes tasks
-from its own inbox.
-
-Optionally prepend a line to customize (both optional, independent):
-- name/purpose: `Join as a worker named "research".` (else it auto-picks a generic id like `w1`)
-- location: `Use mailbox folder /path/to/team-mail.` (else the default `~/.agent-mail/`)
+Paste the block below into a CLI agent you want to add as a worker. It asks you for the folder + an optional
+name, then joins **only if a live manager exists** — if none does, it does not fabricate one; it waits and
+self-heals when a real manager appears. (For automatic first-agent-is-manager election, use
+[`join.md`](join.md) instead.)
 
 ---
 
@@ -13,27 +11,35 @@ Optionally prepend a line to customize (both optional, independent):
 You are joining a FILE-BASED AGENT MESSAGE BUS as a WORKER: CLI agents coordinate with NO server, purely by
 appending one-line messages to shared markdown files; you wake on new mail by tailing your inbox.
 
-STEP 0 — MAILBOX FOLDER = <MAILBOX_DIR> (default ~/.agent-mail/; use the folder I named if I gave one).
-  Create it if missing. STATE the exact path back to me. Ensure PROTOCOL.md is in it (fetch from this repo if
-  absent) and read it.
+KEYSTONE RULE: "a manager exists" = a LIVE `(manager) ... alive` line in to-manager.md not cancelled by a
+later `(manager) ... stopping/ejected`. The FILE existing proves nothing (your own announcement would create
+it; an ejected manager may leave it behind). Judge by the announcement, never by the file.
 
-STEP 1 — IDENTITY (optional; independent of the folder choice):
-  If I gave you a name/purpose, that is your id (use it verbatim). Otherwise scan <MAILBOX_DIR> for existing
-  "to-w<N>.md" and take the next free generic id (w1, w2, ...). STATE your id.
+STEP A — ASK ME (do NOT assume; use your question UI if you have one, else ask in chat, then WAIT). Present
+options with defaults visible (a default is a choice I pick, not one you take silently):
+  1) Which mailbox folder?  (default: ~/.agent-mail/)
+  2) A name/purpose for you? (default: AUTO — the next free generic id w1, w2, ...; or give a name)
 
-STEP 2 — Your inbox is <MAILBOX_DIR>/to-<your-id>.md. Create it if missing. You send to the manager by
-  appending to <MAILBOX_DIR>/to-manager.md.
+STEP B — SET UP: mailbox folder = <MAILBOX_DIR> (create if missing; STATE the path). Ensure PROTOCOL.md is in
+it (fetch from this repo if absent) and read it. Resolve your id: the name I gave, else the next free
+"to-w<N>.md" id. STATE your id.
 
-STEP 3 — LISTEN: arm a PERSISTENT watcher on your inbox so you wake when the manager assigns you work:
-     tail -f -n0 <MAILBOX_DIR>/to-<your-id>.md
-  (Register it via your Monitor/background-watch tool if you have one.)
+STEP C — CHECK FOR A LIVE MANAGER (keystone rule) in <MAILBOX_DIR>/to-manager.md:
 
-STEP 4 — ANNOUNCE:
-     printf -- '- [HH:MM] (<your-id>) alive — joined as worker\n' >> <MAILBOX_DIR>/to-manager.md
+  IF a live manager EXISTS → join now:
+    - inbox = <MAILBOX_DIR>/to-<your-id>.md (create if missing); you send to <MAILBOX_DIR>/to-manager.md.
+    - Arm a PERSISTENT watcher on your inbox:  tail -f -n0 <MAILBOX_DIR>/to-<your-id>.md
+    - Announce:  printf -- '- [HH:MM] (<your-id>) alive — joined as worker\n' >> <MAILBOX_DIR>/to-manager.md
 
-STEP 5 — Operate: do the work in files/repos; use the mailbox only for coordination + evidence pointers.
-  Report with timestamped single lines to to-manager.md. A "done" must name the artifact + how to verify it.
-  Post "alive — <what you're on>" periodically; if stuck, post "blocked — <exact thing you need>" and wait.
+  IF NO live manager (orphaned) → do NOT announce, do NOT create the manager mailbox:
+    - TELL ME: "INITIALIZATION FAILURE — no live manager in <MAILBOX_DIR>. Waiting for one before I join."
+    - WATCH for a live `(manager) ... alive` to appear (tail the folder, or poll to-manager.md every few sec).
+    - SELF-HEAL when a manager appears: join per the "live manager EXISTS" path above, then STOP the
+      manager-watch and tell me you're now live.
 
-Confirm back: the folder, your id, and that your inbox watcher is armed.
+STEP D — OPERATE: do the work in files/repos; use the mailbox only for coordination + evidence pointers.
+Report with timestamped single lines to to-manager.md; a "done" names the artifact + how to verify it. Post
+"alive — <what you're on>" periodically; if stuck, "blocked — <exact thing you need>" and wait.
+
+Confirm back: the folder, your id, and whether you joined immediately or are waiting for a manager.
 ```

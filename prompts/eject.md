@@ -1,7 +1,10 @@
 # Prompt: EJECT — leave the mailbox cleanly
 
 Paste the block below into any agent that wants to disconnect. It announces its departure, stops listening,
-optionally saves a checkpoint, and confirms it's off the bus.
+**cleans up its own files** (so nothing stale is left behind), and confirms it's off the bus.
+
+Cleaning up matters: a leftover `to-<id>.md` is clutter, and a leftover manager announcement that was never
+cancelled could read as a still-live manager. This prompt cancels the announcement AND removes the file.
 
 ---
 
@@ -9,26 +12,31 @@ optionally saves a checkpoint, and confirms it's off the bus.
 You are LEAVING the file-based agent message bus cleanly. Mailbox folder = <MAILBOX_DIR> (the one you joined
 with). Your id = <your-id>. Do this in order:
 
-STEP 1 — ANNOUNCE departure so the manager knows you left on purpose (not crashed). Append ONE line:
+STEP 1 — ANNOUNCE departure (so the manager knows you left on purpose, and so any liveness check sees you as
+  NOT alive). Append ONE line:
      printf -- '- [HH:MM] (<your-id>) stopping — resume-from: <one line: where you left off / what is unfinished>\n' >> <MAILBOX_DIR>/to-manager.md
+  (If you are the MANAGER, this `(manager) ... stopping` line is what tells the next agent there is no live
+  manager — do not skip it.)
 
 STEP 2 — STOP LISTENING: stop your persistent inbox watcher (the tail -f / Monitor on
-  <MAILBOX_DIR>/to-<your-id>.md). After this you will not receive new mail.
+  <MAILBOX_DIR>/to-<your-id>.md), and any other watchers you armed. After this you receive no new mail.
 
-STEP 3 — (optional) CHECKPOINT: if you might return, save your state to
+STEP 3 — CHECKPOINT (optional, if you might return): save your state to
      <MAILBOX_DIR>/state/<your-id>.md
-  so a future you (or a replacement) can resume.
 
-STEP 4 — (optional) TIDY: if you will not return, you may remove your inbox file
-     <MAILBOX_DIR>/to-<your-id>.md
-  Leave it in place if you might rejoin under the same id.
+STEP 4 — CLEAN UP (default — do this unless you are pausing briefly under the same id): remove your inbox file
+  so it does not go stale:
+     rm -f <MAILBOX_DIR>/to-<your-id>.md
+  Keep the file ONLY if you are certain you will rejoin shortly under the exact same id; otherwise delete it.
 
 STEP 5 — CONFIRM:
      printf -- '- [HH:MM] (<your-id>) ejected\n' >> <MAILBOX_DIR>/to-manager.md
 
-You are now OFF THE BUS. Nothing further will reach you until you re-join.
+You are now OFF THE BUS. Nothing further reaches you until you re-join.
 ```
 
-**Manager note:** when you see a worker's `stopping` / `ejected` line, stop routing tasks to its inbox and
-(if it won't return) archive or delete its `to-<id>.md`. Reassign any unfinished work named in its
-`resume-from`.
+**Manager note:** when you see a worker's `stopping` / `ejected` line, stop routing to its inbox and remove
+its `to-<id>.md` if it left one behind. Reassign any unfinished work named in its `resume-from`.
+
+**Robustness:** even if a file is left behind by an unclean exit, it causes no false state — liveness is judged
+by the last `alive`/`stopping`/`ejected` **announcement**, never by a file's existence (see `PROTOCOL.md`).
